@@ -1,0 +1,29 @@
+{
+  "countdownSeconds": 3,
+  "targetMinutes": {
+    "Easy": 15,
+    "Medium": 30,
+    "Hard": 45
+  },
+  "stuckMinutes": {
+    "Easy": 20,
+    "Medium": 40,
+    "Hard": 60
+  },
+  "weights": {
+    "accuracy": 0.4,
+    "time": 0.2,
+    "independence": 0.25,
+    "retention": 0.15
+  },
+  "helpScores": {
+    "None": 100,
+    "Small hint": 75,
+    "Major hint": 40,
+    "Editorial": 20,
+    "Video": 20,
+    "Other": 40
+  },
+  "minimumUnique": 5,
+  "maximumIntervalDays": 90
+}

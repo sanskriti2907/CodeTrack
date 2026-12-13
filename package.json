@@ -1,0 +1,27 @@
+{
+  "name": "codetrack",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "esbuild client/main.jsx --bundle --minify --outfile=public/app.js",
+    "prestart": "npm run build",
+    "start": "node --env-file-if-exists=.env server/start.js",
+    "test": "node --test tests/*.test.js",
+    "import": "node --env-file-if-exists=.env server/import.js",
+    "pretest": "npm run build",
+    "remove-account": "node --env-file-if-exists=.env server/remove-account.js"
+  },
+  "dependencies": {
+    "express": "5.1.0",
+    "mongodb": "6.15.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.2"
+  }
+}

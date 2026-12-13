@@ -1,0 +1,572 @@
+[
+  {
+    "id": "lc-1",
+    "platform": "LeetCode",
+    "external": "1",
+    "title": "Two Sum",
+    "url": "https://leetcode.com/problems/two-sum/",
+    "difficulty": "Easy",
+    "topics": [
+      "Arrays",
+      "Hashing"
+    ],
+    "patterns": [
+      "Complement lookup"
+    ],
+    "rank": 1,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-3",
+    "platform": "LeetCode",
+    "external": "3",
+    "title": "Longest Substring Without Repeating Characters",
+    "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+    "difficulty": "Medium",
+    "topics": [
+      "Strings",
+      "Hashing"
+    ],
+    "patterns": [
+      "Sliding window"
+    ],
+    "rank": 2,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-11",
+    "platform": "LeetCode",
+    "external": "11",
+    "title": "Container With Most Water",
+    "url": "https://leetcode.com/problems/container-with-most-water/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays"
+    ],
+    "patterns": [
+      "Two pointers",
+      "Greedy"
+    ],
+    "rank": 3,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-15",
+    "platform": "LeetCode",
+    "external": "15",
+    "title": "3Sum",
+    "url": "https://leetcode.com/problems/3sum/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Sorting"
+    ],
+    "patterns": [
+      "Two pointers"
+    ],
+    "rank": 4,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-49",
+    "platform": "LeetCode",
+    "external": "49",
+    "title": "Group Anagrams",
+    "url": "https://leetcode.com/problems/group-anagrams/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Strings",
+      "Hashing"
+    ],
+    "patterns": [
+      "Frequency counting",
+      "Sorting"
+    ],
+    "rank": 5,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-53",
+    "platform": "LeetCode",
+    "external": "53",
+    "title": "Maximum Subarray",
+    "url": "https://leetcode.com/problems/maximum-subarray/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Dynamic Programming"
+    ],
+    "patterns": [
+      "Running maximum"
+    ],
+    "rank": 6,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-20",
+    "platform": "LeetCode",
+    "external": "20",
+    "title": "Valid Parentheses",
+    "url": "https://leetcode.com/problems/valid-parentheses/",
+    "difficulty": "Easy",
+    "topics": [
+      "Strings",
+      "Stacks"
+    ],
+    "patterns": [
+      "Stack matching"
+    ],
+    "rank": 7,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-4",
+    "platform": "LeetCode",
+    "external": "4",
+    "title": "Median of Two Sorted Arrays",
+    "url": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+    "difficulty": "Hard",
+    "topics": [
+      "Arrays",
+      "Binary Search"
+    ],
+    "patterns": [
+      "Partition search"
+    ],
+    "rank": 8,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-704",
+    "platform": "LeetCode",
+    "external": "704",
+    "title": "Binary Search",
+    "url": "https://leetcode.com/problems/binary-search/",
+    "difficulty": "Easy",
+    "topics": [
+      "Arrays",
+      "Binary Search"
+    ],
+    "patterns": [
+      "Binary search"
+    ],
+    "rank": 9,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-121",
+    "platform": "LeetCode",
+    "external": "121",
+    "title": "Best Time to Buy and Sell Stock",
+    "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "difficulty": "Easy",
+    "topics": [
+      "Arrays"
+    ],
+    "patterns": [
+      "Running minimum"
+    ],
+    "rank": 10,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-242",
+    "platform": "LeetCode",
+    "external": "242",
+    "title": "Valid Anagram",
+    "url": "https://leetcode.com/problems/valid-anagram/",
+    "difficulty": "Easy",
+    "topics": [
+      "Strings",
+      "Hashing"
+    ],
+    "patterns": [
+      "Frequency counting"
+    ],
+    "rank": 11,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-238",
+    "platform": "LeetCode",
+    "external": "238",
+    "title": "Product of Array Except Self",
+    "url": "https://leetcode.com/problems/product-of-array-except-self/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays"
+    ],
+    "patterns": [
+      "Prefix products"
+    ],
+    "rank": 12,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-56",
+    "platform": "LeetCode",
+    "external": "56",
+    "title": "Merge Intervals",
+    "url": "https://leetcode.com/problems/merge-intervals/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Sorting"
+    ],
+    "patterns": [
+      "Interval merging"
+    ],
+    "rank": 13,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-33",
+    "platform": "LeetCode",
+    "external": "33",
+    "title": "Search in Rotated Sorted Array",
+    "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Binary Search"
+    ],
+    "patterns": [
+      "Partition search"
+    ],
+    "rank": 14,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-153",
+    "platform": "LeetCode",
+    "external": "153",
+    "title": "Find Minimum in Rotated Sorted Array",
+    "url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Binary Search"
+    ],
+    "patterns": [
+      "Partition search"
+    ],
+    "rank": 15,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-42",
+    "platform": "LeetCode",
+    "external": "42",
+    "title": "Trapping Rain Water",
+    "url": "https://leetcode.com/problems/trapping-rain-water/",
+    "difficulty": "Hard",
+    "topics": [
+      "Arrays",
+      "Stacks"
+    ],
+    "patterns": [
+      "Two pointers",
+      "Monotonic stack"
+    ],
+    "rank": 16,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-125",
+    "platform": "LeetCode",
+    "external": "125",
+    "title": "Valid Palindrome",
+    "url": "https://leetcode.com/problems/valid-palindrome/",
+    "difficulty": "Easy",
+    "topics": [
+      "Strings"
+    ],
+    "patterns": [
+      "Two pointers"
+    ],
+    "rank": 17,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-739",
+    "platform": "LeetCode",
+    "external": "739",
+    "title": "Daily Temperatures",
+    "url": "https://leetcode.com/problems/daily-temperatures/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Stacks"
+    ],
+    "patterns": [
+      "Monotonic stack"
+    ],
+    "rank": 18,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-76",
+    "platform": "LeetCode",
+    "external": "76",
+    "title": "Minimum Window Substring",
+    "url": "https://leetcode.com/problems/minimum-window-substring/",
+    "difficulty": "Hard",
+    "topics": [
+      "Strings",
+      "Hashing"
+    ],
+    "patterns": [
+      "Sliding window"
+    ],
+    "rank": 19,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-5",
+    "platform": "LeetCode",
+    "external": "5",
+    "title": "Longest Palindromic Substring",
+    "url": "https://leetcode.com/problems/longest-palindromic-substring/",
+    "difficulty": "Medium",
+    "topics": [
+      "Strings",
+      "Dynamic Programming"
+    ],
+    "patterns": [
+      "Expand around center"
+    ],
+    "rank": 20,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-239",
+    "platform": "LeetCode",
+    "external": "239",
+    "title": "Sliding Window Maximum",
+    "url": "https://leetcode.com/problems/sliding-window-maximum/",
+    "difficulty": "Hard",
+    "topics": [
+      "Arrays",
+      "Queues"
+    ],
+    "patterns": [
+      "Sliding window",
+      "Monotonic deque"
+    ],
+    "rank": 21,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-560",
+    "platform": "LeetCode",
+    "external": "560",
+    "title": "Subarray Sum Equals K",
+    "url": "https://leetcode.com/problems/subarray-sum-equals-k/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Hashing"
+    ],
+    "patterns": [
+      "Prefix sum"
+    ],
+    "rank": 22,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-21",
+    "platform": "LeetCode",
+    "external": "21",
+    "title": "Merge Two Sorted Lists",
+    "url": "https://leetcode.com/problems/merge-two-sorted-lists/",
+    "difficulty": "Easy",
+    "topics": [
+      "Linked Lists"
+    ],
+    "patterns": [
+      "Sorted merge"
+    ],
+    "rank": 23,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-206",
+    "platform": "LeetCode",
+    "external": "206",
+    "title": "Reverse Linked List",
+    "url": "https://leetcode.com/problems/reverse-linked-list/",
+    "difficulty": "Easy",
+    "topics": [
+      "Linked Lists"
+    ],
+    "patterns": [
+      "Pointer reversal"
+    ],
+    "rank": 24,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-141",
+    "platform": "LeetCode",
+    "external": "141",
+    "title": "Linked List Cycle",
+    "url": "https://leetcode.com/problems/linked-list-cycle/",
+    "difficulty": "Easy",
+    "topics": [
+      "Linked Lists"
+    ],
+    "patterns": [
+      "Fast and slow pointers"
+    ],
+    "rank": 25,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-678",
+    "platform": "LeetCode",
+    "external": "678",
+    "title": "Valid Parenthesis String",
+    "url": "https://leetcode.com/problems/valid-parenthesis-string/",
+    "difficulty": "Medium",
+    "topics": [
+      "Strings",
+      "Stacks"
+    ],
+    "patterns": [
+      "Greedy"
+    ],
+    "rank": 26,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-322",
+    "platform": "LeetCode",
+    "external": "322",
+    "title": "Coin Change",
+    "url": "https://leetcode.com/problems/coin-change/",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays",
+      "Dynamic Programming"
+    ],
+    "patterns": [
+      "Unbounded knapsack"
+    ],
+    "rank": 27,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-70",
+    "platform": "LeetCode",
+    "external": "70",
+    "title": "Climbing Stairs",
+    "url": "https://leetcode.com/problems/climbing-stairs/",
+    "difficulty": "Easy",
+    "topics": [
+      "Dynamic Programming"
+    ],
+    "patterns": [
+      "Linear recurrence"
+    ],
+    "rank": 28,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-102",
+    "platform": "LeetCode",
+    "external": "102",
+    "title": "Binary Tree Level Order Traversal",
+    "url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+    "difficulty": "Medium",
+    "topics": [
+      "Trees",
+      "Queues"
+    ],
+    "patterns": [
+      "Breadth-first search"
+    ],
+    "rank": 29,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-104",
+    "platform": "LeetCode",
+    "external": "104",
+    "title": "Maximum Depth of Binary Tree",
+    "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+    "difficulty": "Easy",
+    "topics": [
+      "Trees"
+    ],
+    "patterns": [
+      "Depth-first search"
+    ],
+    "rank": 30,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-200",
+    "platform": "LeetCode",
+    "external": "200",
+    "title": "Number of Islands",
+    "url": "https://leetcode.com/problems/number-of-islands/",
+    "difficulty": "Medium",
+    "topics": [
+      "Graphs"
+    ],
+    "patterns": [
+      "Flood fill"
+    ],
+    "rank": 31,
+    "active": true,
+    "source": "LeetCode problem page"
+  },
+  {
+    "id": "lc-207",
+    "platform": "LeetCode",
+    "external": "207",
+    "title": "Course Schedule",
+    "url": "https://leetcode.com/problems/course-schedule/",
+    "difficulty": "Medium",
+    "topics": [
+      "Graphs"
+    ],
+    "patterns": [
+      "Topological sort"
+    ],
+    "rank": 32,
+    "active": true,
+    "source": "LeetCode problem page"
+  }
+]
