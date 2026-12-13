@@ -1,5 +1,17 @@
 node_modules/
 .env
+.env.*
+.vercel/
+/.impeccable/
+/.agents/skills/impeccable/
+/AGENTS.md
+/BUILD_STATUS.md
+/CodeTrack_Requirements.md
+/DECISIONS.md
+/DESIGN.md
+/PRODUCT.md
+/PROJECT_OVERVIEW.md
+/SESSION_LOG.md
 public/app.js
 public/app.css
 .local/
