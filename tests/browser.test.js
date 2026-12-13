@@ -163,6 +163,9 @@ test(
     await click('Create account');
     await has('Your completed attempts will appear here.');
     assert.equal(await js('document.documentElement.scrollWidth<=innerWidth'), true);
+    await js("document.querySelector('.toggle').click()");
+    assert.ok(await js("document.querySelector('.shell').classList.contains('compact')"));
+    await js("document.querySelector('.toggle').click()");
     await call('Network.enable');
     await call('Network.emulateNetworkConditions', {
       offline: true,
@@ -180,8 +183,14 @@ test(
     });
     await click('Retry search');
     await has(seed.length + ' available');
+    await input('input[placeholder="Question title"]', 'Two Sum');
+    await has('1 available');
+    await click('Two Sum');
+    await click('← Question bank');
+    await has('1 available');
+    assert.equal(await js("document.querySelector('main input[placeholder]').value"), 'Two Sum');
     await js("location.hash='dashboard'");
-    await click('Open question ↗');
+    await click('Start practice');
     await click('Start attempt');
     await has('Countdown');
     await has('Running');
@@ -189,6 +198,8 @@ test(
     await has('Paused');
     await call('Page.reload');
     await has('Paused');
+    await js("location.hash='dashboard'");
+    await click('Resume attempt');
     await click('Resume');
     await has('Running');
     shift += 21 * 60000;
@@ -206,6 +217,23 @@ test(
     await input('section form textarea', 'Look for a complement.');
     await click('Save notes');
     await has('Notes saved.');
+    await js("location.hash='profile'");
+    await has('Submission activity');
+    await until(() => js('!!document.querySelector(\'[data-level="1"]\')'), 'recorded submission');
+    await click('Year');
+    assert.ok(await js("document.querySelectorAll('.annual [data-day]').length >= 365"));
+    await js('document.querySelector(\'.annual [data-level="1"]\').click()');
+    await until(
+      () => js("document.querySelector('.dayDetail').textContent.endsWith('1 submission')"),
+      'selected day count',
+    );
+    assert.ok(
+      await js(
+        "Array.from(document.querySelectorAll('.monthMarkers small')).filter(el=>el.textContent).every(el=>el.offsetHeight<=parseFloat(getComputedStyle(el).lineHeight)+1)",
+      ),
+    );
+    await js('history.back()');
+    await has('Attempt saved');
     shift += 2 * DAY;
     await call('Page.reload');
     await has('Recall the approach');
@@ -219,27 +247,119 @@ test(
       () => js("document.querySelector('textarea')?.value==='Look for a complement.'"),
       'saved recall notes',
     );
-    await call('Emulation.setDeviceMetricsOverride', {
-      width: 390,
-      height: 844,
-      deviceScaleFactor: 1,
-      mobile: true,
-    });
-    for (const view of ['dashboard', 'library', 'progress', 'revision', 'history', 'settings']) {
-      await js('location.hash=' + JSON.stringify(view));
-      await delay(150);
-      assert.equal(
-        await js('document.documentElement.scrollWidth<=innerWidth'),
-        true,
-        view + ' mobile overflow',
-      );
+    await js("location.hash='dashboard'");
+    await until(
+      () => js("document.querySelector('.stat b')?.textContent==='1'"),
+      'previously solved question still counted when due',
+    );
+    await js("location.hash='progress'");
+    await has('100%');
+    await click('Patterns');
+    await js("document.querySelector('.breakdown summary').click()");
+    await has('Browse questions');
+    await input('[name=query]', 'Two Sum');
+    await js("document.querySelector('[role=search]').requestSubmit()");
+    await has('1 available');
+    await js("location.hash='settings'");
+    await has('Save settings');
+    await input('[name=target]', '4');
+    await click('Save settings');
+    await has('Settings saved.');
+    await js("location.hash='dashboard'");
+    await has('/ 4');
+
+    for (const width of [820, 390, 320]) {
+      await call('Emulation.setDeviceMetricsOverride', {
+        width,
+        height: 844,
+        deviceScaleFactor: 1,
+        mobile: true,
+      });
+      for (const view of [
+        'dashboard',
+        'practice?id=lc-1',
+        'library',
+        'progress',
+        'revision',
+        'history',
+        'settings',
+        'profile',
+      ]) {
+        await js('location.hash=' + JSON.stringify(view));
+        await delay(150);
+        assert.equal(
+          await js('document.documentElement.scrollWidth<=innerWidth'),
+          true,
+          view + ' overflow at ' + width,
+        );
+      }
     }
+    // Put the original solve on page two, behind repeated solves of another question.
+    const original = await js("fetch('/api/history').then(r=>r.json()).then(r=>r.items[0])");
+    const second = seed.find((q) => q.id !== original.qid);
+    for (let i = 1; i <= 20; i++) {
+      await db.insert('attempts', {
+        ...original,
+        _id: crypto.randomUUID(),
+        qid: second.id,
+        at: original.at + i,
+        revision: true,
+      });
+    }
+    await js("location.hash='history'");
+    await click('Correct');
+    await has('Save correction');
+    await input('[name=outcome]', 'Not solved');
+    await click('Save correction');
+    await has('Not solved');
+    await js("location.hash='dashboard'");
+    await until(
+      () => js("document.querySelector('.stat b')?.textContent==='2'"),
+      'distinct solves across history pages',
+    );
+    await js("location.hash='progress'");
+    await has('21 attempts');
+    await until(
+      () => js("document.querySelector('.trend [aria-label=Accuracy]')?.value===95"),
+      'corrected accuracy',
+    );
+    assert.equal(await js("document.querySelector('.trend [aria-label=Independent]').value"), 0);
+    assert.equal(
+      await js('document.querySelector(\'.trend [aria-label="Review success"]\').value'),
+      95,
+    );
+    await call('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    });
+    assert.equal(
+      await js("getComputedStyle(document.querySelector('main')).animationName"),
+      'none',
+    );
     await js("document.getElementById('main-content').focus()");
     await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', windowsVirtualKeyCode: 9 });
     await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', windowsVirtualKeyCode: 9 });
     assert.equal(await js("document.activeElement.matches(':focus-visible')"), true);
+    await click('Menu');
+    assert.ok(await js("document.querySelector('aside').offsetWidth>0"));
+    await call('Input.dispatchKeyEvent', {
+      type: 'keyDown',
+      key: 'Escape',
+      windowsVirtualKeyCode: 27,
+    });
+    await until(() => js("document.querySelector('aside').offsetWidth===0"), 'escape closes menu');
+    await click('Menu');
     await click('Sign out');
     await has('Welcome back');
+    assert.ok(await js('document.documentElement.scrollWidth<=innerWidth'));
+    await input('[name=email]', 'browser@test.invalid');
+    await input('[name=password]', 'test-browser-pass');
+    await click('Sign in');
+    await has('Daily target');
+    await has('assisted solves');
+    await until(
+      () => js("document.querySelector('.stat b')?.textContent==='2'"),
+      'saved results after sign-in',
+    );
     assert.deepEqual(runtimeErrors, []);
   },
 );

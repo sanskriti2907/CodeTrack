@@ -4,10 +4,10 @@
 
 | Owner summary | Current state |
 | --- | --- |
-| Current task | Implemented the student learning loop, catalogue maintenance and account maintenance. Completed local testing. |
-| Working and verified | React → Express → SQLite, including two-account isolation, ranked browsing, timer recovery, private notes, mastery, adaptive review, brush-up, goals and streaks. The browser test exercised the practice flow at desktop and mobile widths. |
-| Main blockers | Local MongoDB HTTP integration passed. The production target and public deployment are unverified. Git history exists at f74a0cf. The workspace denies Git index writes. |
-| Next recommended task | Smoke-test application startup and browser practice with MONGODB_URI set. |
+| Current task | Applied [Retrospace](DESIGN.md) to sign-in, registration and all eight signed-in routes. Decisions D-021 through D-023 cover styling, analytics and fonts. |
+| Working and verified | Production build and all 10 tests passed, including SQLite and MongoDB HTTP integration and Chrome on SQLite. A separate Chrome run passed on disposable MongoDB. Checks include timer recovery, notes, review, goals, filters, history corrections, distinct solves and daily rates. |
+| Main blockers | This workspace cannot reach the font CDN. Fallback rendering passed. Screen-reader usability and deployment remain unverified. Large histories require multiple page requests for the new measures. |
+| Next recommended task | Verify both requested fonts in a connected browser and check keyboard and screen-reader use on the practice controls, expanded progress details and yearly calendar. |
 
 ## Reading the checklist
 
@@ -16,7 +16,7 @@ Each entry retains its requirement ID. **Tested** means the checks under that he
 | Evidence | Relevant files and actual result |
 | --- | --- |
 | HTTP | [HTTP tests](tests/api.test.js), [API](server/app.js), [auth](server/auth.js), [storage](server/store.js). SQLite integration and persistence passed. Live MongoDB integration passed. |
-| Browser | [Chrome test](tests/browser.test.js), [student UI](client/main.jsx), [practice UI](client/practice.jsx), [styles](client/style.css). Desktop learning flow, offline error and retry, mobile overflow and keyboard focus checks passed. |
+| Browser | [Chrome test](tests/browser.test.js), [shell](client/main.jsx), [controls](client/ui.jsx), [overview and progress](client/Insights.jsx), [practice](client/practice.jsx), [calendar](client/Profile.jsx), [styles](client/style.css). Desktop learning flow, offline retry, keyboard focus, reduced motion and layout checks at 820, 390 and 320px passed. |
 | Learning | [Domain tests](tests/learning.test.js), [learning rules](server/learning.js), [defaults](data/settings.json). Known inputs for scores, scarcity, recall intervals, streaks and active time passed. |
 | Catalogue | [Seed](data/questions.json), [importer](server/catalogue.js), [import command](server/import.js). Checked official source metadata, repeatability, rollback on invalid input, retirement and rank cutoffs. 32 shipped records; 110 synthetic records appear only inside an isolated test. |
 | Operations | [Startup](server/start.js), [environment example](.env.example), [account removal](server/remove-account.js), [guide](PROJECT_OVERVIEW.md). Clean install, production asset build, local startup, database health and account-removal checks passed. |
@@ -147,7 +147,7 @@ Related decisions: D-003.
 - [x] 5.4/11 · **Tested** · Populate from a maintainable source without depending on scraping or undocumented APIs.
 - [x] 5.4/12 · **Tested** · Support repeatable import with stable identities, platform metadata, memberships and source attribution.
 - [x] 5.4/13 · **Tested** · Validate required fields, tag names, URL format and duplicate external IDs or URLs.
-- [ ] 5.4/14 · **Implemented** · The reproducible JSON seed is in the workspace. Its first commit awaits Git index write access.
+- [x] 5.4/14 · **Tested** · Verified that data/questions.json is tracked in commit 38f62d3. Repeat imports passed.
 - [ ] 5.4/15 · **Implemented** · Check third-party source rights, attribution, freshness and permitted use before import. Manually curated factual metadata with attribution. The operator reviews rights before any third-party dataset import.
 - [x] 5.4/16 · **Tested** · Use real, verified titles, IDs, difficulty and links. Exclude restricted content.
 - [x] 5.4/17 · **Tested** · Keep imported records available through external refresh failures.
@@ -281,21 +281,21 @@ Related decisions: D-008.
 
 Evidence for this section: Browser, Learning, HTTP.
 
-Related decisions: D-008.
+Related decisions include D-008, D-018, D-020 and D-022. Chrome verified two distinct questions solved across 21 test attempts, including a solve on the second history page. A correction produced 95% daily accuracy.
 
 - [x] 5.13/1 · **Tested** · Show today’s goal, progress, streak and recommended next action.
 - [x] 5.13/2 · **Tested** · Show due and overdue revisions.
 - [ ] 5.13/3 · **Implemented** · Surface improving topics and provisional mastery where applicable. Dashboard includes provisional mastery and last-three versus previous-three independence changes. Improvement display awaits a targeted browser fixture.
-- [ ] 5.13/4 · **Implemented** · Explain topics or patterns needing work.
-- [ ] 5.13/5 · **Implemented** · Show evidence about independent solving over time.
-- [ ] 5.13/6 · **Implemented** · Show retention and revision success over time.
+- [x] 5.13/4 · **Tested** · Explain topics or patterns needing work. Chrome verified the repeated assisted-solve reason on Overview.
+- [x] 5.13/5 · **Tested** · Show evidence about independent solving over time. Chrome verified a day with 0% independent solves and 95% overall accuracy.
+- [x] 5.13/6 · **Tested** · Show retention and revision success over time. Domain tests cover mastery inputs and Chrome verified 19 of 20 reviews successful on the fixture day. A longitudinal student study is still open.
 - [x] 5.13/7 · **Tested** · Support practice decisions with recent attempts and active-time trends where useful.
 
 ### §6 · UX and accessibility
 
 Evidence for this section: Browser, HTTP, Operations.
 
-Related decisions: D-001.
+Related decisions include D-001, D-020, D-021 and D-023.
 
 - [ ] 6/1 · **Implemented** · Use clear labels and simple, discoverable navigation.
 - [x] 6/2 · **Tested** · Make countdown, running, paused and completed states obvious.
@@ -303,7 +303,7 @@ Related decisions: D-001.
 - [x] 6/4 · **Tested** · Provide useful empty states for new accounts.
 - [x] 6/5 · **Tested** · Show loading, success and error states.
 - [x] 6/6 · **Tested** · Support desktop and mobile layouts.
-- [x] 6/7 · **Tested** · Support keyboard navigation and visible focus.
+- [x] 6/7 · **Tested** · Support keyboard navigation and visible focus. Tab focus, Escape dismissal of the mobile menu and reduced motion were exercised in Chrome.
 - [ ] 6/8 · **Implemented** · Provide accessible contrast and status cues beyond colour. Text labels and focus styles exist. A formal contrast and assistive-technology audit remains open.
 - [ ] 6/9 · **Implemented** · Keep recommendations concise and actionable.
 - [ ] 6/10 · **Implemented** · Keep each screen readable without metric overload.
@@ -524,13 +524,13 @@ Evidence comes from [the guide](PROJECT_OVERVIEW.md), [decision register](DECISI
 | --- | --- | --- | --- |
 | 18.1 | Tested | DECISIONS.md contains chronological decisions with provenance and alternatives. | D-009 retains its original rationale and links to D-012, which links back. |
 | 18.2 | Tested | BUILD_STATUS.md contains the owner summary, implementation state, evidence and gaps. | Compared the item identities with the previous committed tracker. |
-| 18.3 | Tested | SESSION_LOG.md records both sessions. | The first entry was preserved and this development handover appended. |
+| 18.3 | Tested | SESSION_LOG.md records dated sessions. | Prior entries are preserved. |
 | 18.4 | Tested | PROJECT_OVERVIEW.md documents actual architecture, commands, environment, tests and maintenance. | The local path passed. The MongoDB HTTP suite passed against localhost. |
 | 18.5 | Tested | AGENTS.md and the four documents were used for startup and closeout. | This session exercised the read-before-change workflow. |
 | 18.6 | Implemented | The guide documents the owner status command and report structure. | A separate status-only request has yet to be exercised. |
-| 19/1 | Tested | Code, seed, tests and documentation saved in the workspace. | Git staging is blocked by the read-only index. |
+| 19/1 | Tested | Code, seed, tests and documentation saved in the workspace. | The repository contains the original seed and implementation at 38f62d3. Retrospace changes remain in the working tree. |
 | 19/2 | Tested | SESSION_LOG.md records the executed checks for both adapters. | Hosted deployment remains unverified. |
 | 19/3 | Tested | Tracker updated against actual repository and test state. | Unverified behaviours remain labelled. |
-| 19/4 | Tested | Seven new implementation decisions recorded. | Checked the new IDs and supersession references. |
+| 19/4 | Tested | Decisions recorded through D-023. | D-019 links to its visual replacement D-021. |
 | 19/5 | Tested | Dated handover appended. | Includes changes, decisions, results, gaps and next step. |
 | 19/6 | Implemented | Owner-facing summary accompanies the handover. | Later sessions provide their own reports. |

@@ -2,7 +2,7 @@
 
 CodeTrack is a private DSA practice and revision application. Each student has a dashboard, question bank, timed and untimed attempts, five-field intuition notes, topic and pattern progress, adaptive review queues, goals and streaks.
 
-**Current state · 2026-12-13** — The complete local learning loop has passed HTTP and browser tests with SQLite. The MongoDB HTTP integration suite passed against a live local service. The browser suite uses SQLite. Public deployment remains unverified. See [build status](BUILD_STATUS.md), [decisions](DECISIONS.md) and [session history](SESSION_LOG.md).
+**Current state · 2026-12-13** — The Retrospace interface runs locally. HTTP integration passed on both databases. The regular Chrome suite uses SQLite. A separate run exercised the same interface against a disposable MongoDB database. Font downloads and public deployment remain unverified. See [build status](BUILD_STATUS.md), [decisions](DECISIONS.md) and [session history](SESSION_LOG.md).
 
 ## Run locally
 
@@ -50,12 +50,19 @@ The browser test uses a temporary profile, an isolated SQLite database and a loo
 
 ## Architecture and data
 
-- [The React entry point](client/main.jsx) owns navigation, sign-in, catalogue filters, progress, revision and settings. [The practice screen](client/practice.jsx) handles timing, notes, history and corrections. Express serves the built assets and API from one origin.
+- [The React entry point](client/main.jsx) owns navigation, authentication, catalogue filters, revision and settings. [Overview and Progress](client/Insights.jsx) display recommendations, goals, trends and mastery. [Practice](client/practice.jsx) handles timing, notes, history and corrections. [Profile](client/Profile.jsx) displays personal activity.
+- [Shared controls](client/ui.jsx) and [Retrospace styles](client/style.css) are bundled with the client. Express serves the app and API from one origin. For Inter and JetBrains Mono the browser checks installed fonts, then the Fontsource variable font path on jsDelivr. Only font requests have this extra content security policy allowance. If blocked, the system font stacks take over.
 - [Server startup](server/start.js) opens storage and initialises an empty catalogue. [The API](server/app.js) validates updates, derives the owner from the authenticated session, and applies version checks. [Authentication](server/auth.js) uses salted scrypt password hashes and expiring, revocable sessions. Only a digest of each opaque session token is stored.
 - [The storage module](server/store.js) supports MongoDB through the official Node driver and SQLite through Node’s built-in driver. Users, sessions, attempts, notes and review actions have separate records. Attempts retain their identity on correction and keep the previous result. Reattempts get new IDs. Private notes keep edit history.
 - [Learning calculations](server/learning.js) derive personal progress from completed attempts and review actions. Summary caching accounts for record versions, catalogue edits, due times and minute boundaries. Attempt history is paginated in the database. Large installations still need workload-specific measurements.
 
 ## Practice and review
+
+The [Retrospace guide](DESIGN.md) describes the shared controls. Use the desktop rail or open **Menu** on smaller screens. Escape closes the menu. Search in the top bar or directly in **Question bank**. Returning from a question restores the filters and list position.
+
+**Overview** prioritises unfinished attempts. Problems solved counts distinct questions with a solved result, even when a review becomes due. **Progress** shows daily accuracy including assisted solves, independent solving and review success. Open a topic or pattern for the underlying evidence and a filtered question list. The client uses recent completions when complete and reads paginated history for larger accounts. Totals are cached in memory.
+
+**Profile** shows private month and year counts of completed, non-abandoned practice and review attempts on their recorded local dates. Select a day for the exact count or navigate with arrow keys. These counts reflect only activity recorded in CodeTrack.
 
 1. Open a question from **Overview**, **Question bank**, or **Revision**. Top 10/30/100 select the available ranked questions within a topic. Open the source problem in a new tab.
 2. Choose countdown timing, manual minutes, or an untimed attempt. A timed attempt persists each pause and resume. Reopening an unfinished attempt restores its state. Record the outcome and any help used. **Attempts → Correct** preserves the previous result.

@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { api, go, date, duration } from './api.js';
+import { api, go, date } from './api.js';
 import { Practice, History } from './practice.jsx';
 import { Pager } from './Pager.jsx';
 import './style.css';
+import { Profile } from './Profile.jsx';
+import { Brand, Horizon, Icon, Difficulty, QuestionButton } from './ui.jsx';
+import { Dashboard, Progress, useResults } from './Insights.jsx';
 
 function useRoute() {
   const [hash, set] = useState(location.hash);
@@ -41,8 +44,8 @@ function Login({ signedIn }) {
     <main className="auth">
       <section className="authIntro">
         <Brand />
+        <Horizon />
         <div>
-          <span className="sectionTag">Practice studio</span>
           <h1>
             Build your <br />
             problem-solving <br />
@@ -98,135 +101,24 @@ function Login({ signedIn }) {
     </main>
   );
 }
-function Brand() {
-  return (
-    <div className="brand">
-      <b aria-hidden="true">⌁</b> CodeTrack
-    </div>
-  );
-}
 const nav = [
-  ['dashboard', 'Overview', '◫'],
-  ['library', 'Question bank', '≡'],
-  ['progress', 'Progress', '▥'],
-  ['revision', 'Revision', '↻'],
-  ['history', 'Attempts', '◷'],
-  ['settings', 'Settings', '⚙'],
+  ['dashboard', 'Overview'],
+  ['library', 'Question bank'],
+  ['progress', 'Progress'],
+  ['revision', 'Revision'],
+  ['history', 'Attempts'],
+  ['profile', 'Profile'],
+  ['settings', 'Settings'],
 ];
-function QuestionButton({ id, titles, revision = false }) {
-  return (
-    <button
-      className="link"
-      onClick={() => go('practice', { id, ...(revision ? { review: 1 } : {}) })}
-    >
-      {titles[id] || id}
-    </button>
-  );
-}
-function Dashboard({ s, user }) {
-  const pick = s.next,
-    review = s.due.some((r) => r.qid === pick) || s.brush.includes(pick);
-  return (
-    <>
-      <header>
-        <span className="sectionTag">Practice studio</span>
-        <h1>Overview</h1>
-        <p>Your practice, progress and next review.</p>
-      </header>
-      <div className="metrics">
-        {[
-          ['Daily goal', s.goalDone + ' / ' + user.goal.target, user.goal.unit + ' today'],
-          ['Current streak', s.streak, 'active days'],
-          ['Due for revision', s.due.length, 'questions'],
-          ['Questions practised', Object.keys(s.flags).length, 'unique questions'],
-        ].map(([label, value, unit]) => (
-          <article key={label}>
-            <span>{label}</span>
-            <strong>{value}</strong>
-            <small>{unit}</small>
-          </article>
-        ))}
-      </div>
-      {pick && (
-        <section className="feature">
-          <span className="sectionTag">
-            {review ? 'Recommended review' : 'Recommended practice'}
-          </span>
-          <h2>{s.titles[pick]}</h2>
-          <button
-            className="light"
-            onClick={() => go('practice', { id: pick, ...(review ? { review: 1 } : {}) })}
-          >
-            Open question ↗
-          </button>
-        </section>
-      )}
-      <section>
-        <div className="sectionHead">
-          <h2>Recent attempts</h2>
-          <a href="#history">View all</a>
-        </div>
-        {!s.recent.length ? (
-          <p className="empty">Your completed attempts will appear here.</p>
-        ) : (
-          s.recent.map((a) => (
-            <div className="row" key={a._id}>
-              <QuestionButton id={a.qid} titles={s.titles} />
-              <span>
-                {a.outcome} · {a.help === 'None' ? 'No help' : a.help}
-              </span>
-            </div>
-          ))
-        )}
-      </section>
-      <section>
-        <div className="sectionHead">
-          <h2>Learning path</h2>
-          <a href="#progress">View progress</a>
-        </div>
-        <p>Follow the catalogue order or choose any topic.</p>
-        {s.topics.map((t) => (
-          <div className="row" key={t.name}>
-            <button className="link" onClick={() => go('library', { topic: t.name })}>
-              {t.name}
-            </button>
-            <span>
-              {t.solved} solved · {t.provisional ? 'Provisional mastery' : t.score + ' / 100'}
-              {t.independentChange > 0
-                ? ' · Independent solves up ' +
-                  t.independentChange +
-                  ' percentage points (last 3 vs previous 3)'
-                : ''}
-              {t.reasons.length ? ' · ' + t.reasons.join(', ') : ''}
-            </span>
-          </div>
-        ))}
-      </section>
-      {!!s.open.length && (
-        <section>
-          <h2>Unfinished attempts</h2>
-          {s.open.map((a) => (
-            <div className="row" key={a._id}>
-              <span>{s.titles[a.qid]}</span>
-              <button onClick={() => go('practice', { id: a.qid, attempt: a._id })}>
-                Resume attempt
-              </button>
-            </div>
-          ))}
-        </section>
-      )}
-    </>
-  );
-}
 function Library({ s, params }) {
   const [filters, set] = useState({
     topic: params.topic || '',
     pattern: params.pattern || '',
-    difficulty: '',
-    status: '',
-    collection: 'All',
-    search: '',
-    page: 1,
+    difficulty: params.difficulty || '',
+    status: params.status || '',
+    collection: params.collection || 'All',
+    search: params.search || '',
+    page: Number(params.page) || 1,
   });
   const [rows, setRows] = useState(null),
     [error, setError] = useState('');
@@ -241,38 +133,78 @@ function Library({ s, params }) {
       live = false;
     };
   }, [filters]);
-  const update = (k, v) => set((f) => ({ ...f, page: 1, [k]: v }));
+  function change(next) {
+    history.replaceState(null, '', '#library?' + new URLSearchParams(next));
+    set(next);
+  }
+  const update = (k, v) => change({ ...filters, page: 1, [k]: v });
+  const restorePosition = useRef(params.position);
+  useEffect(() => {
+    if (rows && restorePosition.current) {
+      window.scrollTo(0, Number(restorePosition.current));
+      restorePosition.current = null;
+    }
+  }, [rows]);
+
   return (
     <>
       <header>
         <h1>Question bank</h1>
         <p>Browse the catalogue by topic, pattern and collection.</p>
       </header>
-      <div className="filters">
+      <div className="filters panel">
         <label>
           Search
           <input
             value={filters.search}
             onChange={(e) => update('search', e.target.value)}
+            maxLength="150"
             placeholder="Question title"
           />
         </label>
-        {Object.entries({
-          topic: s.topics.map((t) => t.name),
-          pattern: s.patterns.map((t) => t.name),
-          difficulty: ['Easy', 'Medium', 'Hard'],
-          status: ['Not started', 'Attempted', 'Solved', 'Needs revision'],
-        }).map(([k, values]) => (
-          <label key={k}>
-            {k}
-            <select value={filters[k]} onChange={(e) => update(k, e.target.value)}>
-              <option value="">All</option>
-              {values.map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </label>
-        ))}
+        <details className="filterPanel">
+          <summary>
+            Filters (
+            {
+              [filters.topic, filters.pattern, filters.status, filters.difficulty].filter(Boolean)
+                .length
+            }
+            )
+          </summary>
+          <div className="filterBody">
+            {Object.entries({
+              topic: s.topics.map((t) => t.name),
+              pattern: s.patterns.map((t) => t.name),
+              difficulty: ['Easy', 'Medium', 'Hard'],
+              status: ['Not started', 'Attempted', 'Solved', 'Needs revision'],
+            }).map(([k, values]) => (
+              <label key={k}>
+                {k}
+                <select value={filters[k]} onChange={(e) => update(k, e.target.value)}>
+                  <option value="">All</option>
+                  {values.map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <button
+              onClick={() =>
+                change({
+                  topic: '',
+                  pattern: '',
+                  difficulty: '',
+                  status: '',
+                  search: '',
+                  collection: 'All',
+                  page: 1,
+                })
+              }
+            >
+              Reset filters
+            </button>
+          </div>
+        </details>
       </div>
       <div className="tabs" aria-label="Collection">
         {['All', '10', '30', '100'].map((c) => (
@@ -290,26 +222,40 @@ function Library({ s, params }) {
           {error} <button onClick={() => set((f) => ({ ...f }))}>Retry search</button>
         </p>
       ) : !rows ? (
-        <p role="status">Loading questions…</p>
+        <p role="status" className="loading">
+          Loading questions…
+        </p>
       ) : (
         <>
-          <small>{rows.total} available</small>
-          {!rows.total && <p className="empty">No questions match these filters.</p>}
-          {rows.items.map((q) => (
-            <article className="qrow" key={q.id}>
-              <div>
-                <QuestionButton id={q.id} titles={s.titles} />
-                <small>
-                  {q.topics.join(' · ')} / {q.patterns.join(' · ')}
-                </small>
-              </div>
-              <span className={'difficulty ' + q.difficulty}>{q.difficulty}</span>
-              <span>{q.status}</span>
-              <a href={q.url} target="_blank" rel="noreferrer">
-                {q.platform} ↗
-              </a>
-            </article>
-          ))}
+          <small role="status">{rows.total} available</small>
+          <div className="results">
+            {!rows.total && <p className="empty">No questions match these filters.</p>}
+            {rows.items.map((q) => (
+              <article className="qrow" key={q.id}>
+                <div>
+                  <button
+                    className="link"
+                    onClick={() => {
+                      const back =
+                        'library?' + new URLSearchParams({ ...filters, position: window.scrollY });
+                      history.replaceState(null, '', '#' + back);
+                      go('practice', { id: q.id, back });
+                    }}
+                  >
+                    {q.title}
+                  </button>
+                  <small>
+                    {q.topics.join(' · ')} / {q.patterns.join(' · ')}
+                  </small>
+                </div>
+                <Difficulty value={q.difficulty} />
+                <span>{q.status}</span>
+                <a href={q.url} target="_blank" rel="noreferrer">
+                  {q.platform} ↗
+                </a>
+              </article>
+            ))}
+          </div>
           <Pager rows={rows} change={(n) => update('page', n)} />
         </>
       )}
@@ -317,86 +263,26 @@ function Library({ s, params }) {
   );
 }
 
-function Progress({ s, user }) {
-  const [key, set] = useState('topics');
-  return (
-    <>
-      <header>
-        <h1>Progress</h1>
-        <p>Review evidence by topic or pattern.</p>
-      </header>
-      <div className="tabs">
-        {['topics', 'patterns'].map((k) => (
-          <button key={k} aria-pressed={key === k} onClick={() => set(k)}>
-            {k}
-          </button>
-        ))}
-      </div>
-      {s[key].map((t) => (
-        <details key={t.name}>
-          <summary>
-            {t.name}
-            <strong>{t.provisional ? 'Provisional' : t.score + ' / 100'}</strong>
-          </summary>
-          <p>
-            {t.recommendation} {t.reasons.join(' · ')}
-          </p>
-          <p>
-            {t.total} available · {t.unique} attempted · {t.solved} solved · {t.independent}{' '}
-            independently · {t.assisted} with help · {t.attempts} attempts · {t.due} due
-          </p>
-          <p>
-            Average active time {t.avgMs === null ? '—' : duration(t.avgMs)} · Last practice{' '}
-            {t.last ? date(t.last, user.zone) : '—'}
-          </p>
-          <p>
-            {Object.entries(t.components)
-              .map(([k, v]) => k + ' ' + (v ?? '—'))
-              .join(' · ')}
-          </p>
-          {t.provisional && (
-            <small>
-              Needs {s.settings.minimumUnique} distinct questions, a non-Easy question, timed
-              evidence and delayed recall.
-            </small>
-          )}
-          <button
-            onClick={() => go('library', { [key === 'topics' ? 'topic' : 'pattern']: t.name })}
-          >
-            Browse questions
-          </button>
-        </details>
-      ))}
-      <h2>Daily trends</h2>
-      {!s.trends.length ? (
-        <p className="empty">Complete an attempt to start your activity history.</p>
-      ) : (
-        s.trends.map((t) => (
-          <div className="row" key={t.day}>
-            <b>{t.day}</b>
-            <span>
-              {t.attempts} attempts · {t.minutes} active min · {t.independentRate}% independent ·{' '}
-              {t.retentionRate === null ? 'No reviews' : t.retentionRate + '% review success'}
-            </span>
-          </div>
-        ))
-      )}
-    </>
-  );
-}
 function Revision({ s, user, run }) {
+  const [changed, setChanged] = useState(null);
+  const rescheduled = s.upcoming.find((item) => item.qid === changed);
   const queued = new Set([...s.due, ...s.upcoming].map((item) => item.qid));
   return (
     <>
       <header>
         <h1>Revision</h1>
         <p>Review due questions and revisit weak patterns.</p>
+        {rescheduled && (
+          <p role="status">
+            {s.titles[changed]} · next review {date(rescheduled.due, user.zone)}
+          </p>
+        )}
       </header>
       {[
         ['Due now', s.due],
         ['Upcoming', s.upcoming],
       ].map(([title, rows]) => (
-        <section key={title}>
+        <section key={title} className="panel queue">
           <h2>
             {title} <small>{rows.length}</small>
           </h2>
@@ -415,9 +301,14 @@ function Revision({ s, user, run }) {
                   {['postpone', 'skip'].map((action) => (
                     <button
                       key={action}
-                      onClick={() => run(() => api('reviews/' + r.qid, 'POST', { action }))}
+                      onClick={() =>
+                        run(async () => {
+                          await api('reviews/' + r.qid, 'POST', { action });
+                          setChanged(r.qid);
+                        })
+                      }
                     >
-                      {action}
+                      {action === 'skip' ? 'Skip 1 day' : 'Postpone 2 days'}
                     </button>
                   ))}
                 </div>
@@ -426,7 +317,7 @@ function Revision({ s, user, run }) {
           ))}
         </section>
       ))}
-      <section>
+      <section className="panel brush">
         <h2>Medium brush-up</h2>
         <p>
           {s.brush.length} selected from {s.available} suitable questions in weak topics.
@@ -451,6 +342,8 @@ function Settings({ user, run, setUser }) {
         <p>Choose what counts toward your daily target.</p>
       </header>
       <form
+        className="panel settings"
+        onChange={() => setOk(false)}
         onSubmit={(e) => {
           e.preventDefault();
           const b = Object.fromEntries(new FormData(e.currentTarget));
@@ -460,6 +353,7 @@ function Settings({ user, run, setUser }) {
           });
         }}
       >
+        <h2>Daily goal</h2>
         <label>
           Daily target
           <input
@@ -483,6 +377,10 @@ function Settings({ user, run, setUser }) {
           Time zone
           <input name="zone" defaultValue={user.zone} required />
         </label>
+        <small>
+          Your time zone sets the day boundary for future activity. Completed practice and reviews
+          count toward your streak.
+        </small>
         <button className="primary">Save settings</button>
         {ok && <p role="status">Settings saved.</p>}
       </form>
@@ -495,6 +393,18 @@ function App() {
     [error, setError] = useState(''),
     [epoch, setEpoch] = useState(0);
   const [page, params] = useRoute();
+  const [results, invalidateResults] = useResults(s, page === 'dashboard' || page === 'progress');
+  const [collapsed, collapse] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const trigger = useRef(null);
+  const routeLabel = nav.find(([id]) => id === page)?.[1] || 'Practice';
+  useEffect(() => {
+    setMenu(false);
+    document.title = routeLabel + ' | CodeTrack';
+    document.getElementById('main-content')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [page]);
+
   const reload = () => setEpoch((v) => v + 1);
   useEffect(() => {
     if (!user?.email) return;
@@ -514,8 +424,10 @@ function App() {
       .then((v) => live && setUser(v))
       .catch((e) => {
         if (!live) return;
-        if (e.status === 401) setUser(null);
-        else setError(e.message);
+        if (e.status === 401) {
+          setUser(null);
+          setSummary(null);
+        } else setError(e.message);
       });
     return () => {
       live = false;
@@ -577,16 +489,34 @@ function App() {
       />
     );
   const views = s && {
-    dashboard: <Dashboard s={s} user={user} />,
+    dashboard: <Dashboard s={s} user={user} results={results} />,
     library: <Library key={JSON.stringify(params)} s={s} params={params} />,
-    progress: <Progress s={s} user={user} />,
+    progress: <Progress s={s} user={user} results={results} />,
     revision: <Revision s={s} user={user} run={run} />,
     practice: <Practice key={JSON.stringify(params)} params={params} s={s} reload={reload} />,
-    history: <History s={s} user={user} reload={reload} />,
+    history: (
+      <History
+        s={s}
+        user={user}
+        reload={() => {
+          invalidateResults();
+          reload();
+        }}
+      />
+    ),
+    profile: <Profile s={s} user={user} />,
     settings: <Settings user={user} run={run} setUser={setUser} />,
   };
   return (
-    <div className="shell">
+    <div
+      className={'shell' + (collapsed ? ' compact' : '') + (menu ? ' menuOpen' : '')}
+      onKeyDown={(e) => {
+        if (menu && e.key === 'Escape') {
+          setMenu(false);
+          trigger.current.focus();
+        }
+      }}
+    >
       <a
         className="skip"
         href="#main-content"
@@ -597,36 +527,116 @@ function App() {
       >
         Skip to content
       </a>
-      <aside>
+      <div className="mobileBar">
         <Brand />
-        <nav>
-          {nav.map(([id, label, icon]) => (
-            <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined}>
-              <span aria-hidden="true">{icon}</span>
-              {label}
+        <button
+          ref={trigger}
+          aria-expanded={menu}
+          aria-controls="rail"
+          onClick={() => setMenu(!menu)}
+        >
+          <Icon name="menu" /> Menu
+        </button>
+      </div>
+      <aside id="rail">
+        <Brand />
+        <nav aria-label="Main">
+          {nav.map(([id, label]) => (
+            <a
+              key={id}
+              href={'#' + id}
+              aria-label={label}
+              title={label}
+              onClick={() => setMenu(false)}
+              aria-current={
+                page === id
+                  ? 'page'
+                  : page === 'practice' && id === (params.review === '1' ? 'revision' : 'library')
+                    ? 'location'
+                    : undefined
+              }
+            >
+              <Icon name={id} />
+              <span>{label}</span>
+              {id === 'revision' && !!s?.due.length && <b>{s.due.length}</b>}
             </a>
           ))}
         </nav>
         <footer>
-          <b>{user.name}</b>
+          <a
+            href="#profile"
+            className="account"
+            aria-label={'Profile for ' + user.name}
+            onClick={() => setMenu(false)}
+          >
+            <b>{user.name.slice(0, 1).toUpperCase()}</b>
+            <span>
+              {user.name}
+              <small>View profile</small>
+            </span>
+          </a>
           <button
+            aria-label="Sign out"
+            title="Sign out"
             onClick={() =>
               run(async () => {
                 await api('logout', 'POST', {});
+                setMenu(false);
                 setUser(null);
                 setSummary(null);
                 go('dashboard');
               })
             }
           >
-            Sign out
+            <Icon name="logout" />
+            <span>Sign out</span>
           </button>
         </footer>
       </aside>
-      <main id="main-content" tabIndex="-1">
-        {error && retry}
-        {views ? (views[page] ?? views.dashboard) : <p role="status">Loading your practice…</p>}
-      </main>
+      <div className="content">
+        <div className="topbar">
+          <button
+            className="toggle"
+            aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+            aria-expanded={!collapsed}
+            aria-controls="rail"
+            onClick={() => collapse(!collapsed)}
+          >
+            <Icon name="menu" />
+          </button>
+          <span>Practice Studio</span>
+          <span aria-hidden="true">/</span>
+          <b>{routeLabel}</b>
+          {page !== 'library' && (
+            <form
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                go('library', { search: e.currentTarget.elements.query.value.trim() });
+                e.currentTarget.reset();
+              }}
+            >
+              <Icon name="search" />
+              <input
+                name="query"
+                aria-label="Search question bank"
+                placeholder="Search questions"
+                maxLength="150"
+              />
+            </form>
+          )}
+        </div>
+        <main key={page} id="main-content" tabIndex="-1">
+          {error && retry}
+          {views ? (
+            (views[page] ?? views.dashboard)
+          ) : (
+            <p role="status" className="loading">
+              Loading your practice…
+            </p>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

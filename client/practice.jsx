@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api, date, duration, go } from './api.js';
+import { Difficulty, Icon } from './ui.jsx';
 import { Pager } from './Pager.jsx';
 const prompts = [
   'What was my initial observation?',
@@ -95,7 +96,7 @@ function Notes({ qid }) {
     }
   }
   return (
-    <section>
+    <section className="panel notes">
       <h2>Intuition notes</h2>
       {!note ? (
         <>
@@ -202,7 +203,12 @@ export function Practice({ params, s, reload }) {
         mode,
         revision: params.review === '1',
       });
-      go('practice', { id: qid, attempt: item._id, ...(item.revision ? { review: 1 } : {}) });
+      go('practice', {
+        id: qid,
+        attempt: item._id,
+        ...(params.back ? { back: params.back } : {}),
+        ...(item.revision ? { review: 1 } : {}),
+      });
       return item;
     });
   }
@@ -219,15 +225,22 @@ export function Practice({ params, s, reload }) {
         </p>
       )}
       {!ready ? (
-        <p role="status">Loading question…</p>
+        <p role="status" className="loading">
+          Loading question…
+        </p>
       ) : (
         <>
-          <header>
-            <a href="#library">← Question bank</a>
+          <header className="problem">
+            <a href={params.back?.startsWith('library?') ? '#' + params.back : '#library'}>
+              ← Question bank
+            </a>
             <h1>{q.title}</h1>
-            <p>
-              {q.difficulty} · {q.topics.join(' · ')} / {q.patterns.join(' · ')}
-            </p>
+            <div className="tags">
+              <Difficulty value={q.difficulty} />
+              {[...new Set([...q.topics, ...q.patterns])].map((t) => (
+                <span key={t}>{t}</span>
+              ))}
+            </div>
             <a href={q.url} rel="noreferrer" target="_blank">
               Open on {q.platform} ↗
             </a>
@@ -245,96 +258,99 @@ export function Practice({ params, s, reload }) {
               </small>
             )}
           </header>
-          <section className="attempt">
-            <h2>
-              {(a?.revision ?? params.review === '1') ? 'Revision attempt' : 'Practice attempt'}
-            </h2>
-            {!a ? (
-              <>
-                {q.active ? (
-                  <>
-                    <label>
-                      Timing
-                      <select value={mode} onChange={(e) => setMode(e.target.value)}>
-                        <option value="timer">Countdown timer</option>
-                        <option value="manual">Manually timed</option>
-                        <option value="untimed">Untimed</option>
-                      </select>
-                    </label>
-                    <button className="primary" disabled={busy} onClick={start}>
-                      Start attempt
-                    </button>
-                  </>
-                ) : (
-                  <p>This question is retired. Your history and notes are available.</p>
-                )}
-              </>
-            ) : a.state === 'completed' ? (
-              <>
-                <p role="status">
-                  Attempt saved · {a.outcome} · {a.help === 'None' ? 'No help' : a.help} ·{' '}
-                  {a.mode === 'untimed' ? 'Untimed' : duration(a.elapsed)}
-                </p>
-                {q.active && (
-                  <button
-                    onClick={() => {
-                      requestId.current = crypto.randomUUID();
-                      setA(null);
-                    }}
-                  >
-                    Start another attempt
-                  </button>
-                )}
-              </>
-            ) : (
-              <>
-                {a.mode === 'timer' && (
-                  <div className="clock">
-                    <small>
-                      {waiting ? 'Countdown' : a.state === 'paused' ? 'Paused' : 'Running'}
-                    </small>
-                    <strong>
-                      {waiting ? Math.ceil((a.since - now) / 1000) : duration(active)}
-                    </strong>
+          <div className="workspace">
+            <section className="panel attempt">
+              <h2>
+                {(a?.revision ?? params.review === '1') ? 'Revision attempt' : 'Practice attempt'}
+              </h2>
+              {!a ? (
+                <>
+                  {q.active ? (
+                    <>
+                      <label>
+                        Timing
+                        <select value={mode} onChange={(e) => setMode(e.target.value)}>
+                          <option value="timer">Countdown timer</option>
+                          <option value="manual">Manually timed</option>
+                          <option value="untimed">Untimed</option>
+                        </select>
+                      </label>
+                      <button className="primary" disabled={busy} onClick={start}>
+                        Start attempt
+                      </button>
+                    </>
+                  ) : (
+                    <p>This question is retired. Your history and notes are available.</p>
+                  )}
+                </>
+              ) : a.state === 'completed' ? (
+                <>
+                  <p role="status">
+                    Attempt saved · {a.outcome} · {a.help === 'None' ? 'No help' : a.help} ·{' '}
+                    {a.mode === 'untimed' ? 'Untimed' : duration(a.elapsed)}
+                  </p>
+                  {q.active && (
                     <button
-                      disabled={busy || waiting}
-                      onClick={() => change(a.state === 'paused' ? 'resume' : 'pause')}
+                      onClick={() => {
+                        requestId.current = crypto.randomUUID();
+                        setA(null);
+                      }}
                     >
-                      {a.state === 'paused' ? 'Resume' : 'Pause'}
+                      Start another attempt
                     </button>
-                  </div>
-                )}
-                {a.state === 'running' &&
-                  !waiting &&
-                  active >= s.settings.stuckMinutes[q.difficulty] * 60000 && (
-                    <div className="hint">
-                      <p>
-                        Taking a while? Revisit the examples or constraints, or try a hint. You can
-                        keep solving.
-                      </p>
-                      <a
-                        target="_blank"
-                        rel="noreferrer"
-                        href={
-                          'https://www.youtube.com/results?search_query=' +
-                          encodeURIComponent(q.title + ' intuition approach explanation')
-                        }
+                  )}
+                </>
+              ) : (
+                <>
+                  {a.mode === 'timer' && (
+                    <div className="clock">
+                      <small role="status">
+                        <Icon name="clock" />
+                        {waiting ? 'Countdown' : a.state === 'paused' ? 'Paused' : 'Running'}
+                      </small>
+                      <strong>
+                        {waiting ? Math.ceil((a.since - now) / 1000) : duration(active)}
+                      </strong>
+                      <button
+                        disabled={busy || waiting}
+                        onClick={() => change(a.state === 'paused' ? 'resume' : 'pause')}
                       >
-                        Find explanation on YouTube ↗
-                      </a>
-                      <small>Record any help you use below.</small>
+                        {a.state === 'paused' ? 'Resume' : 'Pause'}
+                      </button>
                     </div>
                   )}
-                <OutcomeForm
-                  key={a._id}
-                  manual={a.mode === 'manual'}
-                  busy={busy || waiting}
-                  send={(b) => change('finish', b)}
-                />
-              </>
-            )}
-          </section>
-          <Notes qid={qid} />
+                  {a.state === 'running' &&
+                    !waiting &&
+                    active >= s.settings.stuckMinutes[q.difficulty] * 60000 && (
+                      <div className="hint">
+                        <p>
+                          Taking a while? Revisit the examples or constraints, or try a hint. You
+                          can keep solving.
+                        </p>
+                        <a
+                          target="_blank"
+                          rel="noreferrer"
+                          href={
+                            'https://www.youtube.com/results?search_query=' +
+                            encodeURIComponent(q.title + ' intuition approach explanation')
+                          }
+                        >
+                          Find explanation on YouTube ↗
+                        </a>
+                        <small>Record any help you use below.</small>
+                      </div>
+                    )}
+                  <OutcomeForm
+                    key={a._id}
+                    manual={a.mode === 'manual'}
+                    busy={busy || waiting}
+                    send={(b) => change('finish', b)}
+                  />
+                </>
+              )}
+            </section>
+            <Notes qid={qid} />
+          </div>
         </>
       )}
     </>
@@ -383,37 +399,41 @@ export function History({ s, user, reload }) {
       </header>
       {error && <p role="alert">{error}</p>}
       {edit ? (
-        <section>
+        <section className="panel correction">
           <h2>Correct attempt · {s.titles[edit.qid]}</h2>
           <OutcomeForm initial={edit} send={correct} busy={busy} label="Save correction" />
           <button onClick={() => setEdit(null)}>Cancel</button>
         </section>
       ) : !rows ? (
-        <p role="status">Loading history…</p>
+        <p role="status" className="loading">
+          Loading history…
+        </p>
       ) : (
         <>
-          {rows.items.map((a) => (
-            <div className="row" key={a._id}>
-              <div>
-                <button
-                  className="link"
-                  onClick={() => go('practice', { id: a.qid, attempt: a._id })}
-                >
-                  {s.titles[a.qid]}
-                </button>
-                <small>
-                  {date(a.at, user.zone)} · {a.revision ? 'Revision' : 'Practice'} · {a.mode}{' '}
-                  {a.mode !== 'untimed' && duration(a.elapsed)}
-                </small>
-                <p>
-                  {a.outcome} · {a.help === 'None' ? 'No help' : a.help}
-                  {a.mistake && ' · ' + a.mistake}
-                </p>
-                {a.reflection && <p>{a.reflection}</p>}
+          <div className="results history">
+            {rows.items.map((a) => (
+              <div className="row" key={a._id}>
+                <div>
+                  <button
+                    className="link"
+                    onClick={() => go('practice', { id: a.qid, attempt: a._id })}
+                  >
+                    {s.titles[a.qid]}
+                  </button>
+                  <small>
+                    {date(a.at, user.zone)} · {a.revision ? 'Revision' : 'Practice'} · {a.mode}{' '}
+                    {a.mode !== 'untimed' && duration(a.elapsed)}
+                  </small>
+                  <p>
+                    {a.outcome} · {a.help === 'None' ? 'No help' : a.help}
+                    {a.mistake && ' · ' + a.mistake}
+                  </p>
+                  {a.reflection && <p>{a.reflection}</p>}
+                </div>
+                <button onClick={() => setEdit(a)}>Correct</button>
               </div>
-              <button onClick={() => setEdit(a)}>Correct</button>
-            </div>
-          ))}
+            ))}
+          </div>
           {!rows.total && <p className="empty">No completed attempts yet.</p>}
           <Pager rows={rows} change={setIndex} />
         </>

@@ -184,6 +184,55 @@ Append future entries with the next unused ID, date, status (Proposed, Accepted,
 - **Consequences** Today’s goal may count attempts, review completions or whole active minutes. Summary requests still read the owner’s source records. A bounded cache avoids repeating the full calculation on unchanged reads.
 - **Related** §§5.12–5.13, 10, server/learning.js, server/app.js
 
+## D-019 · The Practice Studio
+
+- **Recorded** 2026-12-13 · **Status** Superseded for visual styling by [D-021](#d-021--retrospace). The Practice Studio remains the organising idea. · **Authority** Project owner.
+- **Context** CodeTrack serves structured DSA learning and interview preparation equally. The owner requested a new aesthetic and a personal month/year submission tracker.
+- **Options considered** The Practice Studio, The Study Notebook and The Training Desk were offered as organizing ideas. The owner selected The Practice Studio and supplied the visual direction.
+- **Choice** Use a retrospace, cyberpunk-terminal interface with gentle green hover illumination, animated dropdowns and subtle CRT scanlines.
+- **Reason** The owner identified the studio as a fit for how students use CodeTrack.
+- **Consequences** The redesign needs to preserve long-form reading, keyboard use and legible state changes. The profile calendar must reflect genuine personal activity. The detailed interaction brief awaits confirmation.
+- **Related** PRODUCT.md, client/main.jsx, client/practice.jsx, client/style.css, §§5–6.
+
+## D-020 · Profile submission counts and dashboard priority
+
+- **Recorded** 2026-12-13 · **Status** Accepted · **Authority** Project owner approved the shaped brief.
+- **Context** Students need both a recoverable current task and a personal view of practice frequency.
+- **Options considered** Count all started attempts, successful solves only, or completed non-abandoned attempts.
+- **Choice and reason** Use the existing daily activity totals so both solved and unsuccessful completed attempts count, including reviews. Dates use the student’s recorded local day. Give unfinished attempts priority on Overview.
+- **Consequences** A calendar cell describes CodeTrack activity. It makes no claim about submissions on external judges. Edits to outcomes flow through existing analytics.
+- **Related** D-018, D-019, client/Profile.jsx, client/main.jsx, DESIGN.md.
+
+## D-021 · Retrospace
+
+- **Recorded** 2026-12-13 · **Status** Accepted · **Authority** Project owner’s final UI brief and delegated design judgement.
+- **Context** [D-019](#d-019--the-practice-studio) established the studio. Overlapping stylesheets, repeated controls and dense lists made the reading order inconsistent.
+- **Options considered** Keep extending the terminal overrides or bring all routes under one stylesheet and shared components.
+- **Choice** Use the specified Retrospace palette, Inter for reading and JetBrains Mono for technical information. Use a collapsible rail, a compact menu on small screens and a static horizon on authentication and the next action. Keep topic and pattern exploration in Progress and the journal in Practice.
+- **Reason** One set of controls serves both study and interview preparation. Quiet reading surfaces keep the timer and primary action easy to find.
+- **Consequences** This replaces the earlier scanline treatment. Existing routes, attempt semantics and the calendar rules in D-020 remain. Short transitions respect reduced motion.
+- **Related** DESIGN.md, client/style.css, client/ui.jsx, client/main.jsx, §§5–6.
+
+## D-022 · Distinct solves and daily accuracy
+
+- **Recorded** 2026-12-13 · **Status** Accepted · **Authority** Implementation agent under §15 and the owner’s UI brief.
+- **Context** A solved question can be due for review. A question can also belong to several topics.
+- **Options considered** Count current status flags, sum topic totals, extend the summary API or derive the measures from existing completion records.
+- **Choice** Count each question with a recorded solved outcome once. Daily accuracy divides solved attempts, including assisted solves, by completed non-abandoned attempts on their recorded local day. Keep independent solving and review success separate.
+- **Reason** A due review cannot erase a solve, and repeated solves cannot inflate the distinct count. This uses existing API contracts.
+- **Consequences** For a full five-item recent list the browser reads history in pages of 20 and caches the totals in memory. Corrections invalidate the result. Long histories can require many requests. Measure that cost before considering an API change.
+- **Related** D-018, D-020, client/Insights.jsx, tests/browser.test.js, §5.13.
+
+## D-023 · Font delivery
+
+- **Recorded** 2026-12-13 · **Status** Accepted · **Authority** Implementation agent under §15.
+- **Context** The requested fonts were absent from the repository and the test machine.
+- **Options considered** System fonts alone, bundled font files or local lookup followed by a font CDN and system fallbacks.
+- **Choice** Prefer locally installed fonts, then request Fontsource variable Latin WOFF2 files from jsDelivr. Permit that path for fonts in the content security policy. Keep script and connection policies unchanged.
+- **Reason** This supports the requested typefaces without a build dependency. Text remains readable if the download fails.
+- **Consequences** On a cache miss the browser may contact a third party that receives network metadata. The app sends no practice data in those URLs. Offline rendering uses available local fonts. The preferred downloads still need verification in a connected browser.
+- **Related** client/style.css, server/app.js, PROJECT_OVERVIEW.md.
+
 ## Owner approval and open choices
 
 No decision blocks local development. A public host, domain, operating cost and backup retention policy remain open. No remote push or public deployment was requested. The MongoDB integration run requires a reachable test service.

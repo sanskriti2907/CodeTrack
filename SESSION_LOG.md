@@ -64,3 +64,31 @@ Append a dated entry after each meaningful development session. Preserve prior e
 ## 2026-12-13 ? Verify live MongoDB integration
 
 Ran npm test with TEST_MONGODB_URI targeting 127.0.0.1:27017 and the isolated Chrome test setting. The build succeeded. All 10 tests passed, with zero failures or skips. The MongoDB HTTP learning-loop test created and dropped its own temporary database. The browser test used SQLite. Updated BUILD_STATUS.md, PROJECT_OVERVIEW.md and this log. No new decisions. Next step is a browser smoke test with the running application configured for MongoDB.
+
+## 2026-12-13 · Review and shape The Practice Studio redesign
+
+The owner confirmed equal emphasis on structured DSA learning and interview preparation and selected the Practice Studio identity. Two independent reviewers evaluated the existing interface before implementation. The design assessment scored 24/40. Both reviewers exercised desktop and mobile layouts; the source detector returned zero findings on client/main.jsx. The highest priorities are recovering active attempts and explaining why a question is recommended. The review reproduced lost catalogue filters on return and measured mobile navigation overflow.
+
+Created PRODUCT.md and the local [critique snapshot](.impeccable/critique/2026-12-13T06-46-30Z__client-main-jsx.md). Updated BUILD_STATUS.md and recorded D-019 in DECISIONS.md. Browser inspection used isolated accounts. No application changes or regression-suite run in this review. Next step is owner confirmation of the interaction brief, then implementation and verification at both viewport sizes.
+
+## 2026-12-13 · Implement the approved Practice Studio
+
+Implemented D-020 after owner approval. The dashboard now prioritises an unfinished attempt or explains a recommended question. Searching, opening a question and returning retains catalogue state. The private Profile calendar offers month and year views using completed, non-abandoned attempts on the recorded local date. Added keyboard day selection, reduced-motion handling and a labelled navigation grid at phone widths.
+
+Changed client/main.jsx, client/practice.jsx, server/app.js and tests/browser.test.js. Added client/Profile.jsx, client/terminal.css, DESIGN.md and the Practice Studio surface brief. Updated BUILD_STATUS.md, PROJECT_OVERVIEW.md and DECISIONS.md. The production asset build passed. Chrome exercised registration, catalogue search and return, practice, notes, revision and calendar selection. Inspected desktop Overview at 1280×800 and phone Profile at 390×844. A separate browser run passed with a temporary live MongoDB database. Formal screen-reader and student usability testing remain open. Next step is a student usability pass with a populated practice history.
+
+Final regression run: 10 passed, 0 failed, 0 skipped, including live MongoDB HTTP integration.
+
+## 2026-12-13 · Finalise Retrospace across the Practice Studio
+
+**Audit and plan.** Inspected the React and esbuild client, Express summary and history contracts, existing browser checks and design brief before editing. Sign-in and registration share an entry point. The signed-in routes are Overview, Question bank, Practice, Attempts, Revision, Progress, Profile and Settings. Progress already contains both explorers. Practice owns timing and recall notes. Two overlapping stylesheets, repeated controls and long lists obscured key actions. The plan was to consolidate tokens and controls, update the shell, then work through Overview and browsing, practice, revision, analytics and account screens before responsive review and regression tests.
+
+**Completed.** Added shared controls, a collapsible desktop rail, mobile navigation, search, focused practice panels, correction and revision layouts, and a clearer month/year calendar. Overview prioritises resuming work and shows goals, streak, distinct solves and evidence of weakness. Progress separates daily accuracy, independence and review success. Fixed wrapping month labels found during visual review. Preserved routes, API contracts and database schemas for this pass.
+
+**Files and decisions.** Added client/ui.jsx and client/Insights.jsx. Updated client/main.jsx, client/practice.jsx, client/Profile.jsx and client/style.css. Consolidated the earlier client/terminal.css overrides into the shared sheet. Updated public/index.html, the font policy in server/app.js, tests/browser.test.js, DESIGN.md, PRODUCT.md, .impeccable/surfaces/practice-studio.md, .impeccable/config.json and all four project documents. D-021 supersedes the visual treatment of D-019. D-022 defines solve and accuracy counts. D-023 records font delivery.
+
+**Verification.** The production build and npm test passed with 10 passed, 0 failed and 0 skipped, including live MongoDB on loopback, SQLite, learning rules and Chrome on SQLite. A separate Chrome run passed against a temporary MongoDB database. Checked desktop at 1280px and 1440px and all eight routes for horizontal overflow at 820px, 390px and 320px. Browser checks covered registration and sign-in, search and return, offline recovery, pause and resume after reload, completion, notes, revision, settings, topics or patterns, calendar selection, Tab focus, Escape and reduced motion. A temporary 21-attempt fixture verified two distinct solves across history pages, 95% accuracy after correction, 0% independence and 95% review success. No fixture data was added to the product.
+
+The Impeccable scan returned no outstanding findings after consolidating colours and recording the owner-specified Inter exception for client/style.css. Spot checks measured 6.45 to 1 for muted text on the secondary surface and 13.94 to 1 for dark text on the primary accent. Browser font checks showed both downloads blocked. A separate run with an existing local Inter file supplied to Chrome for testing passed. The file was not bundled. JetBrains Mono and actual CDN delivery remain unverified.
+
+**Next step.** In a connected browser verify the loaded typefaces and check screen-reader navigation through timer controls, progress details and the year grid. Measure paginated history traffic for long-lived accounts before considering server aggregation. Public deployment and student usability testing remain open. Nothing was pushed.

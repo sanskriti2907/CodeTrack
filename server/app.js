@@ -50,7 +50,7 @@ export function createApp(store, clock = Date.now) {
       'Referrer-Policy': 'no-referrer',
       'X-Frame-Options': 'DENY',
       'Content-Security-Policy':
-        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' https://cdn.jsdelivr.net/npm/@fontsource-variable/; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     });
     if (req.path.startsWith('/api')) {
       res.set('Cache-Control', 'no-store');
@@ -121,6 +121,7 @@ export function createApp(store, clock = Date.now) {
     res.json({
       ...insights,
       titles,
+      nextQuestion: questions.find(q=>q.id===insights.next),
       now: clock(),
       settings,
       open: attempts.filter((a) => a.state !== 'completed'),
